@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>∞ Llegada Estelar • Alejandro & Mayerli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Exo+2:wght@300;500;700&family=Sacramento&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body {
+            font-family:'Exo 2', sans-serif;
+            background:#000; color:#e0f2ff;
+            min-height:100vh; overflow-x:hidden; overflow-y:scroll;
+            cursor:none;
+        }
+
+        /* Barra de scroll personalizada */
+        body::-webkit-scrollbar { width: 12px; }
+        body::-webkit-scrollbar-track { background:#0a0a1a; }
+        body::-webkit-scrollbar-thumb {
+            background:linear-gradient(#ff9ec1,#a78bfa,#89CFF0);
+            border-radius:6px; box-shadow:0 0 10px #a78bfa;
+        }
+
+        /* Cursor */
+        .cursor {
+            position:fixed; width:26px; height:26px;
+            background:radial-gradient(circle, #ff9ec1 10%, transparent 70%);
+            border-radius:50%; pointer-events:none; z-index:99999;
+            mix-blend-mode:screen; transform:translate(-50%,-50%);
+            box-shadow:0 0 30px #ff9ec1;
+        }
+
+        /* Fondo */
+        #universe { position:fixed; inset:0; z-index:1; }
+        .nebula {
+            position:fixed; inset:0; z-index:0;
+            background:
+                radial-gradient(circle at 20% 80%, #2a0055 0%, transparent 55%),
+                radial-gradient(circle at 80% 20%, #550033 0%, transparent 55%),
+                radial-gradient(circle at 50% 50%, #001133 0%, transparent 45%);
+            animation:nebulaPulse 30s infinite alternate; opacity:0.7;
+        }
+        @keyframes nebulaPulse { 0%{transform:scale(1)} 100%{transform:scale(1.1)} }
+
+        /* Aurora Boreal */
+        .aurora {
+            position:fixed; inset:0; z-index:0;
+            background:linear-gradient(120deg, rgba(167,139,250,0.18), rgba(255,158,193,0.18));
+            animation:auroraMove 20s infinite alternate; pointer-events:none;
+        }
+        @keyframes auroraMove {
+            0% { filter:hue-rotate(0deg) blur(40px); }
+            100% { filter:hue-rotate(180deg) blur(60px); }
+        }
+
+        /* Intro */
+        .intro-overlay {
+            position:fixed; inset:0; background:#000; z-index:9999;
+            display:flex; align-items:center; justify-content:center;
+            flex-direction:column; color:#fff;
+        }
+        .reveal-text {
+            font-family:'Orbitron', sans-serif; font-size:7rem; font-weight:900;
+            background:linear-gradient(90deg,#ff9ec1,#a78bfa,#89CFF0);
+            -webkit-background-clip:text; background-clip:text;
+            -webkit-text-fill-color:transparent;
+            opacity:0; transform:scale(0.3);
+            animation:revealTitle 4s 3s forwards;
+        }
+        @keyframes revealTitle {
+            0%{opacity:0; transform:scale(0.3) rotate(-10deg)}
+            70%{opacity:1; transform:scale(1.1)}
+            100%{opacity:1; transform:scale(1)}
+        }
+
+        /* Contenido en secciones con scroll snap */
+        main {
+            position:relative; z-index:10;
+            scroll-snap-type:y proximity;
+        }
+        section {
+            min-height:100vh; padding:140px 30px 120px;
+            max-width:1400px; margin:0 auto; text-align:center;
+            scroll-snap-align:start;
+        }
+
+        header h1 {
+            font-family:'Orbitron', sans-serif; font-size:8.2rem; font-weight:900;
+            background:linear-gradient(90deg,#ff9ec1,#a78bfa,#89CFF0,#ff9ec1);
+            background-size:300%; -webkit-background-clip:text; background-clip:text;
+            -webkit-text-fill-color:transparent;
+            animation:rainbow 10s linear infinite, hologram 6s infinite alternate;
+            letter-spacing:15px; text-shadow:0 0 100px #ff9ec1;
+        }
+        @keyframes rainbow { 0%{background-position:0%} 100%{background-position:300%} }
+        @keyframes hologram {
+            0% { text-shadow:0 0 20px #ff9ec1, 0 0 40px #a78bfa; }
+            100% { text-shadow:0 0 40px #89CFF0, 0 0 80px #ff9ec1; }
+        }
+
+        .subhead { font-size:3rem; margin:30px 0; color:#c3dafe; letter-spacing:8px; }
+
+        /* Tarjetas 3D y efectos de entrada */
+        .card-3d { perspective:2000px; margin:60px auto; opacity:0; transform:translateY(80px); transition:all 1.2s; }
+        .card-3d.visible { opacity:1; transform:translateY(0); }
+        .card-inner {
+            background:rgba(10,10,35,0.45); backdrop-filter:blur(20px);
+            border-radius:32px; padding:70px 50px; border:1px solid rgba(255,158,193,0.4);
+            box-shadow:0 0 80px rgba(167,139,250,0.4);
+            transform-style:preserve-3d; transition:0.9s;
+        }
+        .card-inner:hover { transform:rotateY(12deg) rotateX(8deg) translateZ(80px); }
+
+        /* Grid de deseos */
+        .wishes {
+            display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr));
+            gap:40px; margin:80px 0;
+        }
+        .wish-card {
+            background:rgba(255,158,193,0.08); padding:40px 28px;
+            border-radius:28px; border:1px solid rgba(255,158,193,0.3);
+            transition:0.8s; backdrop-filter:blur(10px);
+            opacity:0; transform:translateY(40px);
+        }
+        .wish-card.visible { opacity:1; transform:translateY(0); }
+        .wish-card:hover { transform:translateY(-18px) scale(1.03); background:rgba(255,158,193,0.22); box-shadow:0 30px 90px rgba(255,158,193,0.5); }
+        .wish-icon { font-size:4.6rem; display:block; margin-bottom:18px; }
+
+        /* Final card y portal */
+        .final-card { cursor:pointer; position:relative; overflow:hidden; }
+        .confetti { position:absolute; width:10px; height:10px; background:#ff9ec1; pointer-events:none; }
+        .hidden-message {
+            font-family:'Sacramento', cursive; font-size:4.5rem; color:#ff9ec1;
+            opacity:0; transform:translateY(50px); transition:2s;
+        }
+        .portal {
+            position:absolute; inset:auto; left:50%; top:50%;
+            width:0; height:0; border-radius:50%; pointer-events:none;
+            transform:translate(-50%,-50%); box-shadow:0 0 0 rgba(167,139,250,0.6);
+        }
+        .portal.active {
+            animation:portalOpen 1.6s ease-out forwards;
+        }
+        @keyframes portalOpen {
+            0% { width:0; height:0; box-shadow:0 0 0 rgba(167,139,250,0.0); }
+            40% { width:260px; height:260px; box-shadow:0 0 60px rgba(167,139,250,0.6), 0 0 120px rgba(255,158,193,0.5); }
+            100% { width:520px; height:520px; box-shadow:0 0 90px rgba(167,139,250,0.6), 0 0 160px rgba(255,158,193,0.6); }
+        }
+
+        /* Frase final */
+        .closing { margin-top:120px; font-size:2rem; color:#94a3b8; }
+
+        /* Progreso de lectura */
+        .progress {
+            position:fixed; right:18px; top:50%; transform:translateY(-50%);
+            width:6px; height:50vh; background:rgba(255,255,255,0.08);
+            border-radius:10px; z-index:99; backdrop-filter:blur(4px);
+        }
+        .progress-bar {
+            width:100%; height:0%; background:linear-gradient(#ff9ec1,#a78bfa,#89CFF0);
+            border-radius:10px; box-shadow:0 0 12px #a78bfa;
+            transition:height 0.2s;
+        }
+
+        /* Botón volver arriba */
+        .back-to-top {
+            position:fixed; bottom:24px; right:24px; z-index:99;
+            background:rgba(167,139,250,0.25); color:#fff; border:1px solid rgba(255,158,193,0.4);
+            padding:12px 16px; border-radius:999px; font-weight:600;
+            box-shadow:0 10px 30px rgba(167,139,250,0.4);
+            cursor:pointer; backdrop-filter:blur(8px);
+            opacity:0; transform:translateY(20px); transition:0.3s;
+        }
+        .back-to-top.visible { opacity:1; transform:translateY(0); }
+
+        /* Sección headers */
+        .section-title { font-size:3.4rem; margin-bottom:18px; color:#cfe6ff; letter-spacing:4px; }
+        .section-sub { font-size:1.5rem; color:#a8b9d6; }
+
+        /* Responsive finos */
+        @media (max-width:768px) {
+            header h1 { font-size:4.5rem; letter-spacing:8px; }
+            .subhead { font-size:1.6rem; letter-spacing:4px; }
+            .section-title { font-size:2.2rem; }
+            .hidden-message { font-size:3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor" id="cursor"></div>
+    <div id="universe"></div>
+    <div class="nebula" id="nebula"></div>
+    <div class="aurora" id="aurora"></div>
+
+    <!-- Progreso vertical -->
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <button class="back-to-top" id="backTop">Volver al cielo ↑</button>
+
+    <!-- Intro -->
+    <div class="intro-overlay" id="intro">
+        <div class="reveal-text">¡UN MILAGRO ESTÁ LLEGANDO!</div>
+        <p style="margin-top:40px; font-size:2rem; opacity:0; animation:fadeIn 2s forwards 4s">
+            Alejandro & Mayerli están a punto de conocer a su estrella…
+        </p>
+    </div>
+
+    <!-- Viaje narrativo -->
+    <main id="content" style="opacity:0">
+        <section id="sec-1">
+            <header style="margin-top:40px">
+                <h1>ARRIVAL</h1>
+                <p class="subhead">Alejandro & Mayerli</p>
+            </header>
+
+            <div class="card-3d">
+                <div class="card-inner">
+                    <p style="font-size:2.2rem; line-height:2.4">
+                        En algún lugar del universo, una nueva estrella eligió nacer en sus brazos.<br>
+                        <strong>Él</strong> siente que este es el momento más importante de sus vidas.
+                    </p>
+                </div>
+            </div>
+
+            <p class="section-sub">Desplázate para navegar el cosmos de sus deseos</p>
+        </section>
+
+        <section id="sec-2">
+            <h2 class="section-title">Constelación de deseos</h2>
+            <p class="section-sub">Cada estrella guarda un anhelo para su bebé</p>
+
+            <div class="wishes">
+                <div class="wish-card"><span class="wish-icon">Cosmic Love</span><h3>Amor sin límites</h3><p>Que su bebé sea amado más allá del tiempo</p></div>
+                <div class="wish-card"><span class="wish-icon">Shining Star</span><h3>Luz eterna</h3><p>Que brille con luz propia desde el primer día</p></div>
+                <div class="wish-card"><span class="wish-icon">Rocket</span><h3>Sueños imposibles</h3><p>Que conquiste el cielo y más allá</p></div>
+                <div class="wish-card"><span class="wish-icon">Galaxy</span><h3>Magia infinita</h3><p>Que cada día sea una nueva constelación de felicidad</p></div>
+            </div>
+        </section>
+
+        <section id="sec-3">
+            <h2 class="section-title">Portal del mensaje</h2>
+            <p class="section-sub">Toca el portal y deja que la galaxia hable</p>
+
+            <div class="card-3d final-card" id="finalCard">
+                <div class="card-inner">
+                    <p style="font-size:2.2rem; color:#a78bfa">
+                        Toca o haz clic aquí cuando estés listo para el mensaje más especial…
+                    </p>
+                    <div class="portal" id="portal"></div>
+                    <div class="hidden-message" id="secret">
+                        <br><br>
+                        Él guarda este deseo en lo más profundo de su corazón:<br><br>
+                        “Que este bebé crezca sabiendo que fue esperado con todo el amor del mundo,<br>
+                        que sus papás ya lo aman con locura incluso antes de verlo,<br>
+                        y que su llegada es la prueba de que los milagros existen.”<br><br>
+                        <span style="font-size:3.6rem">Forever Love Forever Love Forever Love</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="closing">∞ Este momento quedará escrito en las estrellas para siempre ∞</p>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        // Cursor brillante
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Partículas del universo
+        particlesJS('universe', {
+            particles: {
+                number:{value:180}, color:{value:['#ff9ec1','#a78bfa','#89CFF0']},
+                shape:{type:['circle','star','triangle']}, opacity:{value:0.8,random:true},
+                size:{value:5,random:true}, line_linked:{enable:true,distance:160,color:'#a78bfa',opacity:0.4,width:1},
+                move:{enable:true,speed:1.5}
+            },
+            interactivity:{events:{onhover:{enable:true,mode:'repulse'}, onclick:{enable:true,mode:'push'}}},
+            retina_detect:true
+        });
+
+        // Estrellas fugaces
+        function createShootingStar() {
+            const star = document.createElement('div');
+            star.style.cssText = `
+                position:fixed; width:3px; height:3px; background:#fff;
+                top:${Math.random()*innerHeight}px; left:${Math.random()*innerWidth}px;
+                box-shadow:0 0 10px #fff; z-index:9999;
+            `;
+            document.body.appendChild(star);
+            star.animate([
+                { transform: 'translate(0,0)', opacity:1 },
+                { transform: `translate(${200+Math.random()*300}px, ${-200-Math.random()*300}px)`, opacity:0 }
+            ], { duration: 2000, easing:'ease-out' });
+            setTimeout(()=>star.remove(),2000);
+        }
+        setInterval(createShootingStar, 5000);
+
+        // Intro mágica
+        setTimeout(() => {
+            const intro = document.getElementById('intro');
+            intro.style.opacity = '0';
+            intro.style.transition = '2s';
+            setTimeout(() => {
+                intro.remove();
+                const content = document.getElementById('content');
+                content.style.opacity = '1';
+                content.style.transition = '3s';
+                document.querySelectorAll('.card-3d').forEach((el,i)=> {
+                    setTimeout(() => el.classList.add('visible'), i*400);
+                });
+            }, 2000);
+        }, 5500);
+
+        // Sonido suave
+        const crystalSound = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-magic-notification-ring-2343.mp3');
+        crystalSound.volume = 0.3;
+
+        // Confeti + sonido + mensaje secreto + portal
+        const finalCard = document.getElementById('finalCard');
+        finalCard.addEventListener('click', function() {
+            crystalSound.play();
+            document.getElementById('secret').style.opacity = '1';
+            document.getElementById('secret').style.transform = 'translateY(0)';
+            const portal = document.getElementById('portal');
+            portal.classList.add('active');
+
+            // Confeti 3D explosivo
+            for(let i=0; i<180; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = (innerWidth/2 + (Math.random()-0.5)*1000) + 'px';
+                c.style.top = (innerHeight/2 + (Math.random()-0.5)*1000) + 'px';
+                c.style.background = ['#ff9ec1','#a78bfa','#89CFF0'][i%3];
+                c.style.position = 'fixed';
+                c.style.transform = `rotate(${Math.random()*360}deg)`;
+                document.body.appendChild(c);
+                const anim = c.animate([
+                    { transform: `translate(0,0) rotate(0deg)`, opacity:1 },
+                    { transform: `translate(${ (Math.random()-0.5)*800}px, ${ (Math.random()-0.5)*800}px) rotate(${Math.random()*720}deg)`, opacity:0 }
+                ], { duration: 3000 + Math.random()*2000, easing:'cubic-bezier(0.2,0.7,0.5,1)' });
+                anim.onfinish = () => c.remove();
+            }
+        });
+
+        // Ripple al clic general
+        document.addEventListener('click', e => {
+            if (e.target.closest('#finalCard')) return;
+            crystalSound.currentTime = 0; crystalSound.play();
+            const ripple = document.createElement('div');
+            ripple.style.cssText = `position:fixed; width:300px; height:300px; left:${e.clientX-150}px; top:${e.clientY-150}px;
+                                   background:rgba(255,158,193,0.3); border-radius:50%; transform:scale(0); animation:ripple 1.5s forwards; z-index:9999;`;
+            ripple.style.animation = 'ripple 1.5s forwards';
+            document.body.appendChild(ripple);
+            setTimeout(()=>ripple.remove(),1600);
+        });
+
+        // @keyframes ripple on-demand
+        if (!document.querySelector('#rippleStyle')) {
+            const style = document.createElement('style');
+            style.id = 'rippleStyle';
+            style.textContent = `@keyframes ripple { to { transform:scale(4); opacity:0; } }`;
+            document.head.appendChild(style);
+        }
+
+        // IntersectionObserver para revelar elementos en scroll
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.2 });
+        document.querySelectorAll('.card-3d, .wish-card').forEach(el => observer.observe(el));
+
+        // Parallax suave en fondo con scroll
+        const nebula = document.getElementById('nebula');
+        const aurora = document.getElementById('aurora');
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY;
+            nebula.style.transform = `translateY(${y * 0.08}px)`;   // se mueve lento
+            aurora.style.transform = `translateY(${y * -0.05}px)`;  // contramovimiento
+        });
+
+        // Progreso de lectura y botón volver arriba
+        const progressBar = document.getElementById('progressBar');
+        const backTop = document.getElementById('backTop');
+        function updateProgress() {
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const percent = Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100));
+            progressBar.style.height = percent + '%';
+            if (percent > 10) backTop.classList.add('visible'); else backTop.classList.remove('visible');
+        }
+        window.addEventListener('scroll', updateProgress);
+        updateProgress();
+        backTop.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+    </script>
+</body>
+</html>
